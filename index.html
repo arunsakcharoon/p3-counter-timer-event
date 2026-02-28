@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#1a1a2e" id="meta-theme-color">
+  <meta name="description" content="Animated flip-clock countdown timer with multiple events">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Countdown">
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icons/icon.svg">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <title>Countdown Timer</title>
+</head>
+<body>
+
+  <!-- ── Animated background gradient layer ─────────────────── -->
+  <div class="gradient-bg" id="gradient-bg" aria-hidden="true"></div>
+
+  <div id="app" class="app">
+
+    <!-- ── Sidebar overlay for mobile ─────────────────────── -->
+    <div class="sidebar-overlay" id="sidebar-overlay" aria-hidden="true"></div>
+
+    <!-- ── LEFT PANEL: Event List Sidebar ─────────────────── -->
+    <aside class="sidebar" id="sidebar" aria-label="Saved events">
+      <header class="sidebar-header">
+        <div class="sidebar-header-top">
+          <h1 class="app-title">
+            <span class="app-title-icon" aria-hidden="true">⏱</span>
+            Events
+          </h1>
+          <button class="btn-close-sidebar" id="btn-close-sidebar" aria-label="Close sidebar">✕</button>
+        </div>
+        <button class="btn-add-event" id="btn-add-event" aria-label="Add new event">
+          <span aria-hidden="true">+</span> New Event
+        </button>
+      </header>
+
+      <ul class="event-list" id="event-list" role="list" aria-label="Countdown events">
+        <!-- Event items injected by JS -->
+      </ul>
+
+      <div class="sidebar-empty" id="sidebar-empty">
+        <div class="empty-icon" aria-hidden="true">📅</div>
+        <p>No events yet.</p>
+        <p>Add one to start counting down!</p>
+      </div>
+    </aside>
+
+    <!-- ── RIGHT PANEL: Main Countdown Display ────────────── -->
+    <main class="main-display" id="main-display">
+
+      <!-- Mobile hamburger button -->
+      <button class="btn-sidebar-toggle" id="btn-sidebar-toggle" aria-label="Open event list" aria-expanded="false">
+        <span class="hamburger-line" aria-hidden="true"></span>
+        <span class="hamburger-line" aria-hidden="true"></span>
+        <span class="hamburger-line" aria-hidden="true"></span>
+      </button>
+
+      <!-- Empty state (no events) -->
+      <div class="welcome-state" id="welcome-state">
+        <div class="welcome-icon" aria-hidden="true">⏳</div>
+        <h2 class="welcome-title">Countdown Timer</h2>
+        <p class="welcome-text">Create your first countdown event to get started.</p>
+        <button class="btn-welcome-add" id="btn-welcome-add">Add First Event</button>
+      </div>
+
+      <!-- Active countdown display -->
+      <div class="countdown-display" id="countdown-display" hidden>
+
+        <div class="event-meta">
+          <h2 class="event-name" id="event-name">Event Name</h2>
+          <p class="event-date-label" id="event-date-label"></p>
+        </div>
+
+        <!-- ── Flip Clock ─────────────────────────────────── -->
+        <div class="flip-clock" id="flip-clock" role="timer" aria-label="Countdown clock" aria-live="off">
+
+          <!-- Days (3 digits: supports up to 999 days) -->
+          <div class="flip-unit-group" id="group-days">
+            <div class="flip-unit-digits" id="digits-days" aria-hidden="true"></div>
+            <div class="flip-unit-label" aria-hidden="true">Days</div>
+          </div>
+
+          <span class="flip-separator" aria-hidden="true">:</span>
+
+          <!-- Hours (2 digits) -->
+          <div class="flip-unit-group" id="group-hours">
+            <div class="flip-unit-digits" id="digits-hours" aria-hidden="true"></div>
+            <div class="flip-unit-label" aria-hidden="true">Hours</div>
+          </div>
+
+          <span class="flip-separator" aria-hidden="true">:</span>
+
+          <!-- Minutes (2 digits) -->
+          <div class="flip-unit-group" id="group-minutes">
+            <div class="flip-unit-digits" id="digits-minutes" aria-hidden="true"></div>
+            <div class="flip-unit-label" aria-hidden="true">Mins</div>
+          </div>
+
+          <span class="flip-separator" aria-hidden="true">:</span>
+
+          <!-- Seconds (2 digits) -->
+          <div class="flip-unit-group" id="group-seconds">
+            <div class="flip-unit-digits" id="digits-seconds" aria-hidden="true"></div>
+            <div class="flip-unit-label" aria-hidden="true">Secs</div>
+          </div>
+
+        </div>
+        <!-- /flip-clock -->
+
+        <!-- Accessible live region (updated every minute, not every second) -->
+        <div id="clock-announce" aria-live="polite" aria-atomic="true" class="sr-only"></div>
+
+      </div>
+      <!-- /countdown-display -->
+
+      <!-- Expired / Time's Up overlay -->
+      <div class="expired-overlay hidden" id="expired-overlay" role="status" aria-live="assertive">
+        <div class="expired-content">
+          <div class="expired-emoji" aria-hidden="true">🎉</div>
+          <div class="expired-title">Time's Up!</div>
+          <div class="expired-name" id="expired-event-name"></div>
+          <button class="btn-expired-dismiss" id="btn-expired-dismiss">Dismiss</button>
+        </div>
+      </div>
+
+    </main>
+    <!-- /main-display -->
+
+  </div>
+  <!-- /app -->
+
+  <!-- ── Modal: Add / Edit Event ──────────────────────────────── -->
+  <div class="modal-overlay hidden" id="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal" role="document">
+      <div class="modal-header">
+        <h2 class="modal-title" id="modal-title">New Event</h2>
+        <button class="btn-modal-close" id="btn-modal-close" aria-label="Close dialog">✕</button>
+      </div>
+
+      <form id="event-form" novalidate>
+        <div class="form-group">
+          <label class="form-label" for="input-name">Event Name</label>
+          <input
+            type="text"
+            id="input-name"
+            class="form-input"
+            maxlength="60"
+            required
+            placeholder="e.g. New Year 2027"
+            autocomplete="off"
+          >
+          <span class="form-error" id="error-name" role="alert"></span>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="input-date">Target Date &amp; Time</label>
+          <input
+            type="datetime-local"
+            id="input-date"
+            class="form-input"
+            required
+          >
+          <span class="form-error" id="error-date" role="alert"></span>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" id="label-color">Color Theme</label>
+          <div class="color-swatches" id="color-swatches" role="radiogroup" aria-labelledby="label-color">
+            <!-- Swatches injected by JS -->
+          </div>
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" class="btn-secondary" id="btn-cancel">Cancel</button>
+          <button type="submit" class="btn-primary" id="btn-save">Save Event</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ── Notification permission toast ─────────────────────────── -->
+  <div class="toast hidden" id="notif-toast" role="dialog" aria-label="Notification permission request">
+    <div class="toast-icon" aria-hidden="true">🔔</div>
+    <div class="toast-text">
+      <strong>Enable notifications</strong>
+      <span>Get alerted when a countdown completes</span>
+    </div>
+    <div class="toast-actions">
+      <button class="toast-btn toast-btn--enable" id="btn-enable-notif">Enable</button>
+      <button class="toast-btn toast-btn--dismiss" id="btn-dismiss-toast">Later</button>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
